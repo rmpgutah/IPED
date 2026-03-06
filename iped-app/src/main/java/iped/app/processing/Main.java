@@ -251,7 +251,10 @@ public class Main {
             }
         });
 
-        interruptIfBootstrapDied(System.in, provider);
+        // Only monitor Bootstrap parent when launched as a subprocess (not direct invocation)
+        if (System.getProperty("iped.noBootstrap") == null) {
+            interruptIfBootstrapDied(System.in, provider);
+        }
 
         try {
             startManager();

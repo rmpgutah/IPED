@@ -138,6 +138,10 @@ public class AppMain {
                     System.out.println(Messages.getString("AppMain.NoCasesFile") + args[1]); //$NON-NLS-1$
                     System.exit(1);
                 }
+            } else if (new File(args[i]).isDirectory()) {
+                // Accept a positional directory argument as the case path
+                casePath = new File(args[i]).getAbsoluteFile();
+                casesPathFile = casePath;
             } else {
                 throw new IllegalArgumentException("Unknown option " + args[i]); //$NON-NLS-1$
             }

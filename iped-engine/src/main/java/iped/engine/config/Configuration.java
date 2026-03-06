@@ -226,17 +226,21 @@ public class Configuration {
 
 
         // blocks internet access from html viewers
-        DefaultPolicy policy = new DefaultPolicy();
-        MinIOConfig minIOConfig = configManager.findObject(MinIOConfig.class);
-        if (minIOConfig.isEnabled()) {
-            String host = minIOConfig.getHostAndPort();
-            if (host.startsWith("http://") || host.startsWith("https://")) {
-                host = host.substring(host.indexOf("://") + 3);
+        // SecurityManager is deprecated since Java 17 and removed in Java 24+
+        int javaVersion = Runtime.version().feature();
+        if (javaVersion < 17) {
+            DefaultPolicy policy = new DefaultPolicy();
+            MinIOConfig minIOConfig = configManager.findObject(MinIOConfig.class);
+            if (minIOConfig.isEnabled()) {
+                String host = minIOConfig.getHostAndPort();
+                if (host.startsWith("http://") || host.startsWith("https://")) {
+                    host = host.substring(host.indexOf("://") + 3);
+                }
+                policy.addAllowedPermission(new SocketPermission(host, "connect,resolve"));
             }
-            policy.addAllowedPermission(new SocketPermission(host, "connect,resolve"));
+            Policy.setPolicy(policy);
+            System.setSecurityManager(new SecurityManager());
         }
-        Policy.setPolicy(policy);
-        System.setSecurityManager(new SecurityManager());
     }
 
     // add plugin jars to the configuration resource look up engine
